@@ -1,0 +1,9 @@
+name: 'DCB Notificaciones'
+type: module
+description: 'Gestión de notificaciones de etapas documentales para el programa de intercambio DCB.'
+package: 'DCB'
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:user
+  - drupal:system

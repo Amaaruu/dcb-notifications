@@ -1,0 +1,10 @@
+services:
+  dcb_notificaciones.service:
+    class: Drupal\dcb_notificaciones\Service\NotificacionesService
+    arguments:
+      - '@entity_type.manager'
+      - '@plugin.manager.mail'
+      - '@language_manager'
+      - '@logger.factory'
+      - '@state'
+      - '@current_user'

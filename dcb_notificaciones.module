@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * DCB Notificaciones — gestión de notificaciones de etapas documentales.
+ */
+
+use Drupal\dcb_notificaciones\Service\NotificacionesService;
+
+/**
+ * Implements hook_mail().
+ */
+function dcb_notificaciones_mail($key, &$message, $params) {
+  $message['headers']['Content-Type'] = 'text/html; charset=UTF-8';
+  $message['subject'] = $params['subject'] ?? t('Notificación DCB');
+  $message['body'][]  = $params['body'] ?? '';
+}
+
+/**
+ * Implements hook_cron().
+ */
+function dcb_notificaciones_cron() {
+  /** @var NotificacionesService $service */
+  $service = \Drupal::service('dcb_notificaciones.service');
+  $service->procesarTareasProgramadas();
+  $service->procesarRecordatorios();
+}

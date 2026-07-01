@@ -1,0 +1,88 @@
+dcb_notificaciones.dashboard:
+  path: '/admin/dcb/notificaciones'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::dashboard'
+    _title: 'Notificaciones DCB'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.enviar:
+  path: '/admin/dcb/notificaciones/enviar'
+  defaults:
+    _form: '\Drupal\dcb_notificaciones\Form\NotificacionManualForm'
+    _title: 'Enviar notificación manual'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.tareas:
+  path: '/admin/dcb/notificaciones/tareas'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::tareas'
+    _title: 'Tareas programadas'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.tarea_nueva:
+  path: '/admin/dcb/notificaciones/tareas/nueva'
+  defaults:
+    _form: '\Drupal\dcb_notificaciones\Form\TareaForm'
+    _title: 'Nueva tarea programada'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.tarea_editar:
+  path: '/admin/dcb/notificaciones/tareas/{tarea_id}/edit'
+  defaults:
+    _form: '\Drupal\dcb_notificaciones\Form\TareaForm'
+    _title: 'Editar tarea programada'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.tarea_accion:
+  path: '/admin/dcb/notificaciones/tareas/{tarea_id}/{accion}'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::tareaAccion'
+    _title: 'Acción tarea'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+    accion: 'pausar|reanudar|eliminar'
+
+dcb_notificaciones.templates:
+  path: '/admin/dcb/notificaciones/templates'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::templates'
+    _title: 'Templates de notificación'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.template_edit:
+  path: '/admin/dcb/notificaciones/templates/{key}/edit'
+  defaults:
+    _form: '\Drupal\dcb_notificaciones\Form\TemplateForm'
+    _title: 'Editar template'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.historial:
+  path: '/admin/dcb/notificaciones/historial'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::historial'
+    _title: 'Historial de envíos'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.historial_limpiar:
+  path: '/admin/dcb/notificaciones/historial/limpiar'
+  defaults:
+    _controller: '\Drupal\dcb_notificaciones\Controller\NotificacionesController::limpiarHistorial'
+    _title: 'Limpiar historial'
+  requirements:
+    _permission: 'administrar dcb notificaciones'
+
+dcb_notificaciones.recordatorios:
+  path: '/admin/dcb/notificaciones/recordatorios'
+  defaults:
+    _form: '\Drupal\dcb_notificaciones\Form\RecordatoriosConfigForm'
+    _title: 'Configurar recordatorios automáticos'
+  requirements:
+    _permission: 'administrar dcb notificaciones'

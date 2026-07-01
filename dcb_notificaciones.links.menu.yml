@@ -1,0 +1,36 @@
+dcb_notificaciones.dashboard:
+  title: 'Notificaciones DCB'
+  route_name: dcb_notificaciones.dashboard
+  parent: system.admin
+  description: 'Gestión de notificaciones de etapas documentales.'
+  weight: 10
+
+dcb_notificaciones.enviar:
+  title: 'Enviar notificación'
+  route_name: dcb_notificaciones.enviar
+  parent: dcb_notificaciones.dashboard
+  weight: 1
+
+dcb_notificaciones.tareas:
+  title: 'Tareas programadas'
+  route_name: dcb_notificaciones.tareas
+  parent: dcb_notificaciones.dashboard
+  weight: 2
+
+dcb_notificaciones.templates:
+  title: 'Templates'
+  route_name: dcb_notificaciones.templates
+  parent: dcb_notificaciones.dashboard
+  weight: 3
+
+dcb_notificaciones.historial:
+  title: 'Historial de envíos'
+  route_name: dcb_notificaciones.historial
+  parent: dcb_notificaciones.dashboard
+  weight: 4
+
+dcb_notificaciones.recordatorios:
+  title: 'Recordatorios automáticos'
+  route_name: dcb_notificaciones.recordatorios
+  parent: dcb_notificaciones.dashboard
+  weight: 5

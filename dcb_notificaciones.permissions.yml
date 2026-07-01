@@ -1,0 +1,4 @@
+administrar dcb notificaciones:
+  title: 'Administrar notificaciones DCB'
+  description: 'Permite enviar notificaciones, gestionar tareas y editar templates.'
+  restrict access: true
