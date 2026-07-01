@@ -515,23 +515,42 @@ class NotificacionesService
 
   /**
    * Verifica si el apoderado completó el formulario para un alumno específico.
-   * Valida por par email_apoderado + correo_alumno.
+   * Modificado: Verifica tanto el formulario inicial como el de cambio de Persona Responsable.
    */
   private function apoderadoCompletoPorAlumno(string $email_apod, string $email_alumno): bool
   {
+    // Agregamos ambos Webforms a la consulta para escanearlos al mismo tiempo
+    $webform_ids = [
+      'formulario_de_postulacion_person',
+      'form_cambio_persona_responsable'
+    ];
+
     $subs = $this->entityTypeManager
       ->getStorage('webform_submission')
-      ->loadByProperties(['webform_id' => 'formulario_de_postulacion_person']);
+      ->loadByProperties(['webform_id' => $webform_ids]);
 
     foreach ($subs as $sub) {
       $data = $sub->getData();
-      if (
-        strtolower(trim($data['email_apoderado'] ?? '')) === strtolower($email_apod) &&
-        strtolower(trim($data['correo_alumno'] ?? '')) === strtolower($email_alumno)
-      ) {
-        return TRUE;
+      $webform_id = $sub->getWebform()->id();
+
+      // Caso 1: Si es el formulario original, requerimos match en ambos correos (PR y Alumno)
+      if ($webform_id === 'formulario_de_postulacion_person') {
+        if (
+          strtolower(trim($data['email_apoderado'] ?? '')) === strtolower($email_apod) &&
+          strtolower(trim($data['correo_alumno'] ?? '')) === strtolower($email_alumno)
+        ) {
+          return TRUE;
+        }
+      } 
+      // Caso 2: Si es el formulario de cambio de PR, este solo pide el email del apoderado.
+      // Así evitamos el falso positivo y el envío duplicado a quienes ya hicieron el cambio.
+      elseif ($webform_id === 'form_cambio_persona_responsable') {
+        if (strtolower(trim($data['email_apoderado'] ?? '')) === strtolower($email_apod)) {
+          return TRUE;
+        }
       }
     }
+    
     return FALSE;
   }
 
