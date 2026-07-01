@@ -222,38 +222,70 @@ class NotificacionManualForm extends FormBase
       if ($alcance === 'todos' && $etapa) {
         // Preview para todos los colegios — apertura/recordatorio
         $colegios_list = $this->service->getColegiosOptions();
-        $total_colegios = count($colegios_list);
+        $total_colegios = 0;
         $total_alumnos = 0;
+        $rows_detalle = [];
+
         foreach ($colegios_list as $nid => $label) {
-          $total_alumnos += count($this->service->getAlumnosColegio((int) $nid));
+          $alumnos_colegio = $this->service->getAlumnosColegio((int) $nid);
+          $alumnos_validos = 0;
+
+          foreach ($alumnos_colegio as $alumno) {
+            // LÓGICA DE FILTRADO: Si es recordatorio, descartamos a quienes no deban documentos.
+            if ($tipo === 'recordatorio') {
+              $faltantes = $this->service->getDocumentosPendientes($alumno, $etapa);
+              if (empty($faltantes)) {
+                continue; // El alumno tiene todo al día, lo saltamos.
+              }
+            }
+            $alumnos_validos++;
+          }
+
+          // Solo mostramos el colegio en el detalle si le quedan alumnos con deuda documental.
+          if ($alumnos_validos > 0) {
+            $total_colegios++;
+            $total_alumnos += $alumnos_validos;
+            $rows_detalle[] = '<li><strong>' . $label . '</strong> — ' . $alumnos_validos . ' alumno(s) pendientes</li>';
+          }
         }
 
         $form['preview_wrapper']['info'] = [
           '#markup' => '<div class="messages messages--status">' .
             '<strong>' . $this->t('Resumen del envío — Todos los colegios:') . '</strong><br>' .
-            '🏫 ' . $this->t('<strong>@colegios colegio(s)</strong>', ['@colegios' => $total_colegios]) . '<br>' .
+            '🏫 ' . $this->t('<strong>@colegios colegio(s)</strong> afectados', ['@colegios' => $total_colegios]) . '<br>' .
             '🎓 ' . $this->t('<strong>@alumnos alumno(s)</strong> recibirán esta notificación', ['@alumnos' => $total_alumnos]) .
             '</div>',
         ];
 
-        if (!empty($colegios_list)) {
-          $rows = array_map(
-            fn($nid, $label) => '<li><strong>' . $label . '</strong> — ' .
-            count($this->service->getAlumnosColegio((int) $nid)) . ' alumno(s)</li>',
-            array_keys($colegios_list),
-            $colegios_list
-          );
+        if (!empty($rows_detalle)) {
           $form['preview_wrapper']['detalle'] = [
             '#markup' => '<details style="margin-top:8px"><summary style="cursor:pointer;color:#1a3a5c">' .
               $this->t('Ver detalle por colegio') . '</summary><ul style="margin:8px 0 0 20px">' .
-              implode('', $rows) . '</ul></details>',
+              implode('', $rows_detalle) . '</ul></details>',
+          ];
+        } elseif ($tipo === 'recordatorio') {
+          // Si luego de filtrar, todos los alumnos de la red tienen sus documentos listos.
+          $form['preview_wrapper']['detalle'] = [
+             '#markup' => '<p style="color:#3B6D11; font-weight:bold; margin-top:12px;">✅ Todos los alumnos de todos los colegios tienen sus documentos al día para esta etapa.</p>'
           ];
         }
 
       } elseif ($alcance === 'colegio' && $colegio_nid) {
         // Preview para colegio específico
         $colegio = \Drupal::entityTypeManager()->getStorage('node')->load($colegio_nid);
-        $alumnos = $etapa ? $this->service->getAlumnosColegio((int) $colegio_nid) : [];
+        $alumnos_brutos = $etapa ? $this->service->getAlumnosColegio((int) $colegio_nid) : [];
+        $alumnos = [];
+
+        foreach ($alumnos_brutos as $alumno) {
+          // LÓGICA DE FILTRADO: Si es recordatorio, descartamos a quienes no deban documentos.
+          if ($tipo === 'recordatorio') {
+            $faltantes = $this->service->getDocumentosPendientes($alumno, $etapa);
+            if (empty($faltantes)) {
+              continue; // El alumno tiene todo al día, lo saltamos.
+            }
+          }
+          $alumnos[] = $alumno;
+        }
 
         if ($etapa && $this->service->yaEnviadoHoy((int) $colegio_nid, (int) $etapa, $tipo)) {
           $form['preview_wrapper']['ya_enviado'] = [
@@ -271,6 +303,11 @@ class NotificacionManualForm extends FormBase
             ) .
             '</div>',
         ];
+
+        // Si luego de filtrar, el colegio no tiene pendientes para esta etapa.
+        if (count($alumnos) === 0 && $tipo === 'recordatorio') {
+             $form['preview_wrapper']['info']['#markup'] .= '<p style="color:#3B6D11; font-weight:bold; margin-top:8px;">✅ Todos los alumnos de este colegio tienen sus documentos al día para esta etapa.</p>';
+        }
       }
 
       // Vista previa del template
